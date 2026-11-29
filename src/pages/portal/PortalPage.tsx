@@ -280,7 +280,7 @@ const VIEWS: { id: View; icon: IconName; label: Parameters<T>[0] }[] = [
   { id: 'news', icon: 'globe', label: 'po_nav_news' },
   { id: 'messages', icon: 'chat', label: 'po_nav_messages' },
   { id: 'calls', icon: 'phone', label: 'po_nav_calls' },
-  { id: 'assistant', icon: 'sparkles', label: 'po_nav_assistant' },
+  { id: 'assistant', icon: 'chat', label: 'po_nav_assistant' },
   { id: 'dossier', icon: 'file', label: 'po_nav_dossier' },
   { id: 'account', icon: 'user', label: 'po_nav_account' }
 ];
@@ -995,7 +995,7 @@ const Chat: React.FC<{
                 <div className='po-msg__bubble'>
                   {m.via === 'assistant' && (
                     <span className='po-ai__tag'>
-                      <Icon name='sparkles' /> {t('po_chat_via_ai')}
+                      <AiStar size={13} /> {t('po_chat_via_ai')}
                     </span>
                   )}
                   {m.validated && (
@@ -1106,8 +1106,15 @@ function workSteps(question: string, images: number, hasProfile: boolean): StepK
   return steps;
 }
 
-const AiStar: React.FC<{ size?: number; className?: string }> = ({ size = 22, className }) => (
-  <img src='/ai-star.svg' alt='' aria-hidden='true' width={size} height={size} className={className} />
+/** Dona, the face of the LevelUp AI: wherever the assistant speaks or works. */
+const AiStar: React.FC<{ size?: number; className?: string; active?: boolean }> = ({ size = 22, className, active }) => (
+  <span aria-hidden='true' className={`dona-face${active ? ' dona-face-active' : ''}${className ? ` ${className}` : ''}`} style={{ width: size, height: size }}>
+    <span className='dona-face-aura' />
+    <span className='dona-face-eyes'>
+      <span className='dona-face-eye' />
+      <span className='dona-face-eye' />
+    </span>
+  </span>
 );
 
 /** The live "I'm working" line: each step shows, then gets its check. */
@@ -1125,7 +1132,7 @@ const Working: React.FC<{ steps: StepKey[] }> = ({ steps }) => {
   }, [at, steps.length]);
   return (
     <div ref={ref} className='po-ai-turn po-ai-turn--working' role='status' aria-live='polite'>
-      <AiStar className='po-ai-turn__star is-spinning' />
+      <AiStar className='po-ai-turn__star' active />
       <ol className='po-ai-steps'>
         {steps.slice(0, at + 1).map((k, i) => (
           <li key={k} className={i < at ? 'is-done' : 'is-now'}>

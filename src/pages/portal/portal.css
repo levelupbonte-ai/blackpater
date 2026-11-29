@@ -1692,14 +1692,6 @@
   height: 22px;
   margin-top: 2px;
 }
-.po-ai-turn__star.is-spinning {
-  animation: poAiSpin 2.4s linear infinite;
-}
-@keyframes poAiSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 .po-ai-turn__body .po-ai__tag {
   display: block;
   margin-bottom: 4px;
@@ -1765,7 +1757,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .po-ai-turn__star.is-spinning,
   .po-ai-steps li.is-now span:last-child {
     animation: none;
     color: var(--bone);

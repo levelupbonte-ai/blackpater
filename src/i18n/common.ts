@@ -46,6 +46,7 @@ export const fr = {
   err_timeout: 'Le délai de connexion au serveur sécurisé a expiré. Veuillez vérifier votre connexion et réessayer.',
   err_network: 'Impossible d’établir la connexion sécurisée. Veuillez vérifier votre accès internet et réessayer.',
   err_checkout_failed: 'L’ouverture de votre session de paiement sécurisée n’a pas pu aboutir. Veuillez réessayer dans un instant.',
+  err_signups_closed: 'Les inscriptions sont fermées pour le moment. Les membres déjà inscrits gardent leur accès à leur espace.',
 };
 
 export const en: Record<keyof typeof fr, string> = {
@@ -94,4 +95,5 @@ export const en: Record<keyof typeof fr, string> = {
   err_timeout: 'The connection to the secure server timed out. Please check your connection and try again.',
   err_network: 'Unable to establish a secure connection. Please check your internet access and try again.',
   err_checkout_failed: 'Your secure payment session could not be opened. Please try again in a moment.',
+  err_signups_closed: 'Signups are closed for now. Members who already joined keep access to their space.',
 };

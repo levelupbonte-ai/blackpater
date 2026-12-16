@@ -155,6 +155,7 @@ export function createCheckoutController(options) {
         const reason = ['unknown', 'expired', 'used_up', 'not_applicable'].includes(data.reason) ? data.reason : 'unknown';
         return { type: 'error', code: 'promo_invalid', reason };
       }
+      if (res.status === 403 && data?.error === 'signups_closed') return { type: 'error', code: 'signups_closed' };
       if (res.status === 503 && data?.error === 'promo_unavailable') return { type: 'error', code: 'promo_unavailable' };
       if (res.status === 503) return { type: 'error', code: 'payments_unavailable' };
       if (res.status === 429) return { type: 'error', code: 'rate_limited' };

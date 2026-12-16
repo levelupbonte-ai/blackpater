@@ -16,6 +16,7 @@ const ERROR_KEYS: Record<string, TranslationKey> = {
   timeout: 'err_timeout',
   network: 'err_network',
   checkout_failed: 'err_checkout_failed',
+  signups_closed: 'err_signups_closed',
   promo_unavailable: 'promo_err_unavailable'
 };
 

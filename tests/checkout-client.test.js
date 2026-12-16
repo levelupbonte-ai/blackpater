@@ -87,6 +87,7 @@ test('server states are mapped to neutral client codes', async () => {
   const make = (status, body) =>
     createCheckoutController({ offerId: 'accompagnement-voyage', fetchImpl: async () => response(status, body), storage: memoryStorage(), randomUUID: uuid }).start();
   assert.deepEqual(await make(503, { error: 'payments_unavailable' }), { type: 'error', code: 'payments_unavailable' });
+  assert.deepEqual(await make(403, { error: 'signups_closed' }), { type: 'error', code: 'signups_closed' });
   assert.deepEqual(await make(429, { error: 'rate_limited' }), { type: 'error', code: 'rate_limited' });
   assert.deepEqual(await make(500, { message: 'secret detail' }), { type: 'error', code: 'checkout_failed' });
   assert.deepEqual(await make(200, { status: 'paid', redirect: '/paiement/confirmation?session_id=cs_test_cccccccccccc1' }), {

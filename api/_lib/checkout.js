@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { MEMBERSHIP_DAYS, formatOfferPrice, getOffer, priceFor } from '../../shared/offers.js';
 import { getStripe } from './stripe.js';
 import { checkPromo } from './promo.js';
+import { signupsOpen } from './signups.js';
 import { createRateLimiter, createTtlMap } from './memory.js';
 import { HttpError, getClientIp, methodNotAllowed, readJsonBody, resolveOrigin, sendJson } from './http.js';
 import { confirmationPath, isStripeCheckoutUrl, parseCheckoutRequest } from '../../shared/validation.js';
@@ -168,7 +169,13 @@ export function createCheckoutHandler(deps = {}) {
         }
       }
 
-      // 3. Create — idempotent for this attempt within the time window.
+      // 3. A new payment page only while LevelUp keeps signups open (closed
+      //    while the account is suspended). Pages already opened above still
+      //    finish, and a paid one still goes to its confirmation.
+      const gate = await (deps.signupsOpen || signupsOpen)();
+      if (!gate.open) return sendJson(res, 403, { error: 'signups_closed' });
+
+      // 4. Create — idempotent for this attempt within the time window.
       const bucket = Math.floor(t / BUCKET_MS);
       const params = buildSessionParams({ offer, attemptId, origin: resolveOrigin(req), bucket, now: t, promo });
       const idempotencyKey = `bp_checkout_${offer.id}_${attemptId}_${bucket}_${paramsHash(params)}`;

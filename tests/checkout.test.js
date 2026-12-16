@@ -191,3 +191,32 @@ test('promo code from LevelUp: the server charges what LevelUp returns and recor
   const invalid = await call(handler, { offerId: 'accompagnement-voyage', attemptId: ATTEMPT, promoCode: '<x>' });
   assert.equal(invalid.statusCode, 400);
 });
+
+test('signups closed by LevelUp: no new payment page, the browser gets signups_closed', async () => {
+  const { stripe, handler } = setup({ signupsOpen: async () => ({ open: false }) });
+  const res = await call(handler, { offerId: 'accompagnement-voyage', attemptId: ATTEMPT });
+  assert.equal(res.statusCode, 403);
+  assert.deepEqual(res.body, { error: 'signups_closed' });
+  assert.equal(stripe.calls.create.length, 0);
+});
+
+test('signups closed after a page was opened: that page still finishes, a paid one still confirms', async () => {
+  const stripe = fakeStripe();
+  const t = 1_800_000_000_000;
+  const first = await call(setup({ stripe, now: () => t }).handler, { offerId: 'accompagnement-voyage', attemptId: ATTEMPT });
+  const closed = { signupsOpen: async () => ({ open: false }) };
+  const again = await call(setup({ stripe, now: () => t + 3 * 60 * 1000, ...closed }).handler, {
+    offerId: 'accompagnement-voyage',
+    attemptId: ATTEMPT,
+    sessionId: first.body.sessionId
+  });
+  assert.equal(again.body.status, 'redirect');
+  Object.assign(stripe.sessions.get(first.body.sessionId), { status: 'complete', payment_status: 'paid' });
+  const paid = await call(setup({ stripe, now: () => t + 4 * 60 * 1000, ...closed }).handler, {
+    offerId: 'accompagnement-voyage',
+    attemptId: ATTEMPT,
+    sessionId: first.body.sessionId
+  });
+  assert.equal(paid.body.status, 'paid');
+  assert.equal(stripe.calls.create.length, 1);
+});
